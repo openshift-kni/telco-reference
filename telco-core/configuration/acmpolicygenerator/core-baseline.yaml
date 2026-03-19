@@ -115,6 +115,16 @@ policies:
         patches:
         - spec:
             installPlanApproval: Manual
+      - path: reference-crs/required/node-health-check/NHCSubscriptionNS.yaml
+      - path: reference-crs/required/node-health-check/NHCSubscriptionOperGroup.yaml
+      - path: reference-crs/required/node-health-check/NHCSubscription.yaml
+        patches:
+        - spec:
+            installPlanApproval: Manual
+      - path: reference-crs/required/node-health-check/SNRSubscription.yaml
+        patches:
+        - spec:
+            installPlanApproval: Manual
 
   # Operator configuration
   - name: core-operator-config-5-1
@@ -142,6 +152,35 @@ policies:
 
       # Firewall node disruption policy
       - path: reference-crs/optional/networking/firewall/node-disruption-policy.yaml
+
+      # Node Health Check and Self Node Remediation configuration
+      - path: reference-crs/required/node-health-check/SelfNodeRemediationTemplate.yaml
+      - path: reference-crs/required/node-health-check/SelfNodeRemediationConfig.yaml
+        patches:
+        - spec:
+            safeTimeToAssumeNodeRebootedSeconds: 180
+            apiServerTimeout: 15s
+            apiCheckInterval: 5s
+            maxApiErrorThreshold: 3
+            peerApiServerTimeout: 5s
+            peerDialTimeout: 5s
+            peerRequestTimeout: 5s
+            peerUpdateInterval: 15m
+      - path: reference-crs/required/node-health-check/NodeHealthCheck.yaml
+        patches:
+        - spec:
+            minHealthy: "75%"
+            selector:
+              matchExpressions:
+              - key: node-role.kubernetes.io/worker
+                operator: Exists
+            unhealthyConditions:
+            - duration: 60s
+              status: "False"
+              type: Ready
+            - duration: 60s
+              status: "Unknown"
+              type: Ready
 
       # Scheduling
       - path: reference-crs/required/scheduling/sched.yaml
