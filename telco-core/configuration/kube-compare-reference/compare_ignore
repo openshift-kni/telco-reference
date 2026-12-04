@@ -51,3 +51,5 @@ optional/nvidia-network/NvidiaNetworkOperatorStatus.yaml
 
 # ACM policy check for NVIDIA GPU Operator installation and upgrade status in OLM.
 optional/nvidia-gpu-operator/NvidiaGpuOperatorStatus.yaml
+
+optional/other/sctp_module_mc.yaml
