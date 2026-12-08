@@ -229,7 +229,7 @@ spec:
       delay_filter_length 10
       egressLatency 0
       ingressLatency 0
-      boundary_clock_jbod 1
+      boundary_clock_jbod 0
       #
       # Clock description
       #
@@ -241,6 +241,18 @@ spec:
     ptp4lOpts: -2 --summary_interval -4
     ptpSchedulingPolicy: SCHED_FIFO
     ptpSchedulingPriority: 10
+    ptpClockThreshold:
+      # PTPSourceQualified: independent upstream ptp4l source readiness.
+      ptpSourceQualifiedThreshold: 10       # ns; illustrative
+      ptpSourceDisqualifiedThreshold: 1500  # ns; must be >= freerun threshold
+      ptpSourceQualifiedSamples: 5          # count; daemon default 5
+      ptpSourceDisqualifiedSamples: 5       # count; daemon default 5
+      # Evaluated phc2sys/CLOCK_REALTIME readiness (not aggregate T-BC InSync).
+      # phc2sys must be LOCKED through this filter before ts2phc starts.
+      # E3 reporting also incorporates the aggregate clock state separately.
+      sysOffsetInSyncThreshold: 20          # ns; illustrative
+      sysOffsetOutOfSyncThreshold: 100      # ns; illustrative hysteresis bound
+      sysOffsetSamples: 10                  # consecutive samples in either direction
     ptpSettings:
       clockType: T-BC
       inSyncConditionThreshold: "10"

@@ -21,9 +21,9 @@ spec:
           # Note: Holdover parameters must be tuned according to the time error budget of your specific deployment.
           # maxInSpecOffset is the in-spec threshold; localMaxHoldoverOffset is the freerun threshold.
           holdoverParameters:
-            maxInSpecOffset: 40
-            localMaxHoldoverOffset: 1500
-            localHoldoverTimeout: 14400
+            maxInSpecOffset: 30                # ns; holdover in-spec boundary
+            localMaxHoldoverOffset: 1100       # ns; holdover/free-run boundary
+            localHoldoverTimeout: 10577        # seconds; oscillator drift model input
       - name: cf1
         hardwareSpecificDefinitions: intel/e830
         dpll:
