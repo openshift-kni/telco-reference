@@ -13,9 +13,6 @@ resources:
   - acmProvisioning.yaml
   - observabilityNS.yaml
   - observabilityOBC.yaml
-  - observabilityRoutePolicy.yaml
-  - observabilityRoutePlacement.yaml
-  - observabilityRoutePlacementBinding.yaml
   - thanosSecretPolicy.yaml
   - thanosSecretPlacement.yaml
   - thanosSecretPlacementBinding.yaml
