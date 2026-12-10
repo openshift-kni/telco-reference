@@ -40,3 +40,6 @@ custom-manifests/precache-validator.yaml
 
 # Control plane PerformanceProfile is merged into the main PerformanceProfile.yaml template
 required/performance/PerformanceProfile-control-plane.yaml
+
+# This is an object-template-raw used only to validate non-paused MCP state
+custom-manifests/mcp-update-validator.yaml
