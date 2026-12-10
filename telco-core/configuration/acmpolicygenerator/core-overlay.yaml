@@ -18,14 +18,6 @@ policies:
     policyAnnotations:
       ran.openshift.io/ztp-deploy-wave: "2"
     manifests:
-      # ICSP/IDMS/ITMS content will be entirely custom, thus including that in this policy
-      - path: reference-crs/required/other/idms.yaml
-        patches:
-        - spec:
-            imageDigestMirrors:
-            - mirrors:
-              - example.com/sample-path
-              source: nomatch.io/sample-path
       - path: reference-crs/optional/other/worker-load-kernel-modules.yaml
         complianceType: mustonlyhave
       - path: reference-crs/optional/other/control-plane-load-kernel-modules.yaml
@@ -55,6 +47,35 @@ policies:
       #       dnsNames:
       #       - "api.example.com"
       # - path: reference-crs/optional/cert-manager/apiServerConfig.yaml
+
+  # Enforce the matching release's registry policy first at each upgrade hop.
+  # Keep IDMS content identical across double hops; differences can cordon/drain
+  # nodes in unpaused MCPs. See ../examples/README.md for documented conditions.
+  - name: core-overlay-registry-5-1
+    policyAnnotations:
+      ran.openshift.io/ztp-deploy-wave: "2"
+      # Updates to the catalogsource take a few seconds to propagate to its
+      # status. The soak gives that time before the policy is compliant.
+      ran.openshift.io/soak-seconds: "30"
+    manifests:
+      # Customize mirror content for all releases in the upgrade path.
+      - path: reference-crs/required/other/idms.yaml
+        patches:
+        - spec:
+            imageDigestMirrors:
+            - mirrors:
+              - example.com/sample-path
+              source: nomatch.io/sample-path
+      - path: reference-crs/required/other/catalog-source.yaml
+        patches:
+        - spec:
+            image: registry.redhat.io/redhat/redhat-operator-index:v5.1
+        - status:
+            connectionState:
+              lastObservedState: READY
+      # Wait for every non-paused MCP, including workers, before upgrade prep
+      # can pause them. Already-paused pools defer updates until released.
+      - path: reference-crs/custom-manifests/mcp-update-validator.yaml
 
   # Custom networking, operator and cluster configuration
   - name: core-overlay-config-5-1
