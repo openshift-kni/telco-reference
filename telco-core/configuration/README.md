@@ -115,6 +115,46 @@ sequence for each release upgrade are the same:
    of the second upgrade in two-release upgrade scenarios. This is the
    `core-upgrade-workers-N-5-1` policies in `core-upgrade-mcps.yaml`
 
+The following overview applies to both single and double hops. `R` is the
+policy suffix for the current hop's target release (`5-0` or `5-1`). TALM
+runs policies in order within each CGU; `blockingCRs` sequences the CGUs.
+
+```mermaid
+flowchart TD
+    precache["Optional pre-caching CGU<br/><code>core-upgrade-precache-*</code><br/>Pre-pull images and verify readiness"]
+
+    subgraph hop["Upgrade CGU — one per release hop"]
+        registry["<code>core-overlay-registry-R</code><br/>Select this hop's catalog and apply IDMS<br/>Wait for non-paused MCPs to finish updating"]
+        prep["<code>core-upgrade-prep-R</code><br/>Pause worker MCPs"]
+        ocp["<code>core-upgrade-ocp-R</code><br/>Upgrade the control plane"]
+        olm["<code>core-upgrade-olm-R</code><br/>Upgrade day-2 operators"]
+        validate["<code>core-upgrade-validate-R</code><br/>Validate this hop"]
+        registry --> prep --> ocp --> olm --> validate
+    end
+
+    nextHop{"Another release hop?"}
+
+    subgraph finish["Finish CGU — after the final hop only"]
+        workers["<code>core-upgrade-workers-N-5-1</code><br/>Unpause and update worker MCPs in sequence"]
+        cleanup["<code>core-upgrade-precache-cleanup-5-1</code><br/>Remove pre-caching resources"]
+        workers --> cleanup
+    end
+
+    restore["Separate MCP restore CGU<br/><code>core-custom-mcp-set-maxavailable-5-1</code><br/>Restore steady-state worker disruption limits"]
+
+    precache -.-> registry
+    validate --> nextHop
+    nextHop -->|"Yes: switch version label; keep workers paused"| registry
+    nextHop -->|No| workers
+    cleanup --> restore
+```
+
+Before the first worker pause, IDMS must reach all nodes, including workers.
+For a double hop, keep IDMS identical between releases; the second registry
+step changes the catalog while workers remain paused. Workers update only
+once, after the final hop. MCP limit restoration uses a separate CGU so its
+settings do not conflict with the worker-release policies.
+
 #### Pre-caching (optional)
 The `core-upgrade-precache.yaml` PolicyGenerator defines policies that pre-pull
 images onto nodes ahead of the upgrade maintenance window using the
