@@ -30,7 +30,9 @@ spec:
         "additionalEnabledCapabilities": [
           "NodeTuning",
           "OperatorLifecycleManager",
-          "Ingress"
+          "Ingress",
+          "CompatibilityRequirements",
+          "ClusterAPI"
         ]
       }
     }
