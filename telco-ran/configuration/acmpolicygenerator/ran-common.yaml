@@ -71,6 +71,11 @@ policies:
     - path: reference-crs/sriov-operator/SriovSubscriptionOperGroup.yaml
     - path: reference-crs/sriov-operator/SriovSubscription.yaml
     - path: reference-crs/sriov-operator/SriovOperatorStatus.yaml
+    # SR-IOV FEC operator
+    - path: reference-crs/sriov-fec-operator/AcceleratorsNS.yaml
+    - path: reference-crs/sriov-fec-operator/AcceleratorsOperGroup.yaml
+    - path: reference-crs/sriov-fec-operator/AcceleratorsSubscription.yaml
+    - path: reference-crs/sriov-fec-operator/AcceleratorsOperatorStatus.yaml
     # Storage operator
     - path: reference-crs/storage-lso/StorageNS.yaml
     - path: reference-crs/storage-lso/StorageOperGroup.yaml
