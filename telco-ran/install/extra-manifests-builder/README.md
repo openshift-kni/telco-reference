@@ -22,7 +22,7 @@ subdirectory follows the following conventions:
 Both `build.sh` and `test.sh` are executed with their working directory set to
 their own subdirectory.
 
-##To edit or create a rendered .yaml file:
+## To edit or create a rendered .yaml file:
 
 - Edit or create the appropriate directory and source components, with a
   `build.sh` (and `test.sh` as needed)

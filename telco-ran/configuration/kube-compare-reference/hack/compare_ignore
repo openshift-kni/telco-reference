@@ -85,6 +85,8 @@ validatorCRs/rebootMachineConfigPoolValidator.yaml
 09-openshift-marketplace-ns.yaml
 10-rename-gnrd-interfaces-master.yaml
 10-rename-gnrd-interfaces-worker.yaml
+99-nm-no-auto-default-master.yaml
+99-nm-no-auto-default-worker.yaml
 99-sync-time-once-master.yaml
 99-sync-time-once-worker.yaml
 disk-encryption.yaml.tmpl

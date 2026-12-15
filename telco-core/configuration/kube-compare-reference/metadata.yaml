@@ -205,6 +205,10 @@ parts:
         allOf:
           - path: optional/other/kdump-master.yaml
           - path: optional/other/kdump-worker.yaml
+      - name: nm-no-auto-default
+        allOrNoneOf:
+          - path: optional/other/nm-no-auto-default-master.yaml
+          - path: optional/other/nm-no-auto-default-worker.yaml
       - name: mount-namespace-configuration
         allOf:
           - path: optional/other/mount_namespace_config_master.yaml
