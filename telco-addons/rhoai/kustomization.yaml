@@ -1,6 +1,7 @@
 ---
 resources:
   - ns.yaml
+  - mcsb.yaml
 
 generators:
   # Uncomment the required generator depending on the use case

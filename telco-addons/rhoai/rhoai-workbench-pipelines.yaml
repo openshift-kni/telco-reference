@@ -11,9 +11,8 @@ policyDefaults:
       matchLabels:
         rhoai: "enabled"
         version: "5.1"
+  # Set to "inform" if the policy will be applied using TALM
   remediationAction: "enforce"
-  # This parameter ensures that the policies are applied in the order they are specified in this file.
-  orderPolicies: true
 policies:
 - name: rhoai-subscriptions-policy
   manifests:

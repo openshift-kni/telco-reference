@@ -18,8 +18,8 @@ spec:
     namespace: addon-policies-sub
   project: addon-policy-app-project
   source:
-    path: policygenerator
-    repoURL: https://github.com/javierpena/rhoai-tests
+    path: telco-addons/rhoai
+    repoURL: https://github.com/openshift-kni/telco-reference
     targetRevision: main
     # uncomment the below plugin if you will be adding the plugin binaries in the same repo->dir where
     # the PolicyGenerator .yaml files exist AND use the ../../hack/patch-argocd-dev.sh script to re-patch the deployment-repo-server

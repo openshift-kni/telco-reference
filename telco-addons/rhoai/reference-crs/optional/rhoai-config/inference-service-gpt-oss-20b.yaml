@@ -24,6 +24,9 @@ spec:
       modelFormat:
         name: vLLM
       name: ""
+      # Resource requirements will vary depending on the model. Make sure enough memory
+      # is assigned, so model weights can be loaded before moving to VRAM
+      # Use equal requests/limits if you want to ensure the inference pod will use Guaranteed Qos class
       resources:
         limits:
           cpu: "4"
@@ -38,6 +41,8 @@ spec:
           # If no partitioning is in use, then nvidia.com/gpu: "1"          
           nvidia.com/mig-1g.16gb: "1" 
       runtime: vllm-cuda-runtime-model-serving
+      # If using ImageDigestMirrorSet/ImageTagMirrorSet resources, you can keep
+      # this URL, and it will be remapped to a mirror registry in a disconnected environment
       storageUri: oci://registry.redhat.io/rhelai1/modelcar-gpt-oss-20b:1.5
     tolerations:
     - effect: NoSchedule

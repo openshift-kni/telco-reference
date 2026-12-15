@@ -5,7 +5,7 @@ metadata:
   name: gpt-oss-20b-predictor
   namespace: model-serving
   annotations:
-    ran.openshift.io/ztp-deploy-wave: "10000"
+    ran.openshift.io/ztp-deploy-wave: "100"
 status:
   replicas: 1
   readyReplicas: 1

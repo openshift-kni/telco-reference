@@ -13,6 +13,3 @@ status:
     - type: Degraded
       reason: AsExpected
       status: "False"
-    
-
-
