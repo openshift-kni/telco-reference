@@ -38,9 +38,9 @@ mirror:
       channels:
       - name: stable
     - name: cluster-logging
-      defaultChannel: stable-6.6
+      defaultChannel: stable-6.7
       channels:
-      - name: stable-6.6
+      - name: stable-6.7
     - name: odf-operator
       defaultChannel: stable-5.0
       channels:
@@ -86,6 +86,11 @@ mirror:
       channels:
       - name: stable-5.0
       - name: stable-4.22
+    - name: ocs-tls-profiles
+      defaultChannel: stable-5.0
+      channels:
+      - name: stable-5.0
+      - name: stable-4.22
     - name: rook-ceph-operator
       defaultChannel: stable-5.0
       channels:
@@ -119,5 +124,5 @@ mirror:
   - name: registry.redhat.io/ubi9/ubi:latest
   - name: registry.redhat.io/openshift5/ztp-site-generate-rhel9:v5.0
   - name: registry.redhat.io/rhel9/support-tools:latest
-  - name: registry.redhat.io/rhacm2/multicluster-operators-subscription-rhel9:v2.17.0-1
+  - name: registry.redhat.io/rhacm2/multicluster-operators-subscription-rhel9:v5.0
   helm: {}
