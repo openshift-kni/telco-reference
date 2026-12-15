@@ -1,7 +1,7 @@
 # NVIDIA Network Operator
 
-Install package `nvidia-network-operator`, channel `v26.7`, starting CSV
-`nvidia-network-operator.v26.7.0-1`, with Manual install-plan approval.
+Subscribe to package `nvidia-network-operator` on channel `v26.7`. OLM selects
+the channel head for a fresh installation and waits for manual InstallPlan approval.
 The OperatorGroup watches its own namespace, as required by the certified bundle.
 Deliver installation and configuration using hub inform policies and TALM CGUs.
 

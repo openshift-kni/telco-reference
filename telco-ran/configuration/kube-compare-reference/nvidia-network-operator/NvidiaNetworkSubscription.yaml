@@ -12,6 +12,5 @@ spec:
   source: {{ .spec.source }}
   sourceNamespace: openshift-marketplace
   installPlanApproval: Manual
-  startingCSV: nvidia-network-operator.v26.7.0-1
 status:
   state: AtLatestKnown
