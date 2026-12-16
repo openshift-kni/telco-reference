@@ -194,6 +194,19 @@ parts:
           - path: optional/logging/ClusterLogServiceAccount.yaml
           - path: optional/logging/ClusterLogServiceAccountAuditBinding.yaml
           - path: optional/logging/ClusterLogServiceAccountInfrastructureBinding.yaml
+      - name: logging-loki
+        allOrNoneOf:
+          - path: optional/logging/LokiOperatorNS.yaml
+          - path: optional/logging/LokiOperatorGroup.yaml
+            config:
+              ignore-unspecified-fields: true
+          - path: optional/logging/LokiSubscription.yaml
+          - path: optional/logging/LokiSecret.yaml
+            config:
+              ignore-unspecified-fields: true
+          - path: optional/logging/LokiStack.yaml
+          - path: optional/logging/LokiCollectorAuditWriterBinding.yaml
+          - path: optional/logging/LokiCollectorInfrastructureWriterBinding.yaml
   - name: tuning
     description: |-
       https://docs.redhat.com/en/documentation/openshift_container_platform/5.1/html/scalability_and_performance/telco-core-ref-design-specs#telco-core-cpu-partitioning-and-performance-tuning_telco-core

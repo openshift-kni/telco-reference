@@ -1,0 +1,33 @@
+# Do not reuse a LokiStack deployed by another component.
+# See https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/html/network_observability/installing-network-observability-operators
+---
+apiVersion: loki.grafana.com/v1
+kind: LokiStack
+metadata:
+  name: logging-loki
+  namespace: openshift-logging
+spec:
+  managementState: Managed
+  limits:
+    global:
+      retention:
+        days: 5  # Default retention period. User-configurable.
+  # The size profile determines PVC sizing. Provision sufficient capacity for
+  # the expected log rate and configured retention period.
+  size: 1x.extra-small  # 14 vCPUs, 31Gi memory, up to 100GB/day
+  # Loki Operator 6.7.2 requested 590Gi across nine PVCs on a 5.0.5 cluster.
+  # Verify the deployed profile's PVC requests and provision sufficient space.
+  storage:
+    schemas:
+    - version: v13
+      # Set effectiveDate to a date at least two months before deployment so the
+      # schema is active immediately. Do not set a future date.
+      effectiveDate: "<yyyy-mm-dd>"
+    # S3-compatible object storage stores long-term log data.
+    secret:
+      name: logging-loki-s3
+      type: s3
+  # The Telco Core 5.0 reference uses external ODF block storage.
+  storageClassName: "ocs-external-storagecluster-ceph-rbd"
+  tenants:
+    mode: openshift-logging

@@ -1,12 +1,31 @@
 ---
-apiVersion: "observability.openshift.io/v1"
+apiVersion: observability.openshift.io/v1
 kind: ClusterLogForwarder
 metadata:
   name: instance
   namespace: openshift-logging
 spec:
-  # outputs: $outputs
-  # pipelines: $pipelines
+  outputs:
+  - name: loki-local
+    type: lokiStack
+    lokiStack:
+      target:
+        name: logging-loki
+        namespace: openshift-logging
+      authentication:
+        token:
+          from: serviceAccount
+    tls:
+      ca:
+        key: service-ca.crt
+        configMapName: openshift-service-ca.crt
+  pipelines:
+  - name: infra-audit-to-local-loki
+    inputRefs:
+    - audit
+    - infrastructure
+    outputRefs:
+    - loki-local
   serviceAccount:
     name: collector
 status:
@@ -15,7 +34,7 @@ status:
   - type: observability.openshift.io/Valid
     status: "True"
 
-# apiVersion: "observability.openshift.io/v1"
+# apiVersion: observability.openshift.io/v1
 # kind: ClusterLogForwarder
 # metadata:
 #   name: instance

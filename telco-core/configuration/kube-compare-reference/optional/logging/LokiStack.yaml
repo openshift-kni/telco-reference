@@ -1,0 +1,32 @@
+apiVersion: loki.grafana.com/v1
+kind: LokiStack
+metadata:
+  name: logging-loki
+  namespace: openshift-logging
+spec:
+  managementState: Managed
+  limits:
+    global:
+      retention:
+        days: {{ .spec.limits.global.retention.days }}
+  size: {{ .spec.size | quote }}
+  storage:
+    schemas:
+    - version: v13
+      {{- if .spec.storage.schemas }}
+      effectiveDate: {{ (index .spec.storage.schemas 0).effectiveDate | quote }}
+      {{- end }}
+    secret:
+      name: logging-loki-s3
+      type: s3
+    {{- if .spec.storage.tls }}
+    # Private S3 endpoints can require a site-provided CA bundle.
+    tls:
+      caName: {{ .spec.storage.tls.caName | quote }}
+      {{- if .spec.storage.tls.caKey }}
+      caKey: {{ .spec.storage.tls.caKey | quote }}
+      {{- end }}
+    {{- end }}
+  storageClassName: {{ .spec.storageClassName | quote }}
+  tenants:
+    mode: openshift-logging

@@ -49,6 +49,13 @@ policies:
                     status: "True"
                     reason: InstallSucceeded
 
+      # Optional Loki local log storage. Enable this bundle when the cluster
+      # uses the Loki-configured ClusterLogForwarder in core-overlay.
+      # - path: reference-crs/optional/logging/LokiOperatorNS.yaml
+      # - path: reference-crs/optional/logging/LokiOperatorGroup.yaml
+      # - path: reference-crs/optional/logging/LokiSubscription.yaml
+      # - path: reference-crs/optional/logging/LokiOperatorStatus.yaml
+
       # NVIDIA Network Operator (optional; requires a certified catalog on the spoke)
       # - path: reference-crs/optional/nvidia-network/NvidiaNetworkSubscriptionNS.yaml
       # - path: reference-crs/optional/nvidia-network/NvidiaNetworkSubscriptionOperGroup.yaml
@@ -126,6 +133,15 @@ policies:
       - path: reference-crs/optional/logging/ClusterLogServiceAccount.yaml
       - path: reference-crs/optional/logging/ClusterLogServiceAccountAuditBinding.yaml
       - path: reference-crs/optional/logging/ClusterLogServiceAccountInfrastructureBinding.yaml
+
+      # Enable both Loki resources together with the operator entries above.
+      # The Secret must be populated with credentials for the site's S3 endpoint.
+      # - path: reference-crs/optional/logging/LokiSecret.yaml
+      # - path: reference-crs/optional/logging/LokiStack.yaml
+      # Bind only audit and infrastructure Loki write permissions to the
+      # collector before enabling the Loki-configured ClusterLogForwarder.
+      # - path: reference-crs/optional/logging/LokiCollectorAuditWriterBinding.yaml
+      # - path: reference-crs/optional/logging/LokiCollectorInfrastructureWriterBinding.yaml
 
       - path: reference-crs/required/networking/sriov/SriovOperatorConfig.yaml
         patches:
