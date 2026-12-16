@@ -137,7 +137,7 @@ parts:
           - path: machine-config/rename-gnrd-interfaces/10-rename-gnrd-interfaces-master.yaml
           - path: machine-config/rename-gnrd-interfaces/10-rename-gnrd-interfaces-worker.yaml
       - name: nm-no-auto-default
-        allOrNoneOf:
+        allOf:
           - path: machine-config/nm-no-auto-default/99-nm-no-auto-default-master.yaml
           - path: machine-config/nm-no-auto-default/99-nm-no-auto-default-worker.yaml
       - name: optional machine-configs

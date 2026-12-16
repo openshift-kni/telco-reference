@@ -3,9 +3,10 @@
 MCPROLE=${MCPROLE:-master}
 
 # MachineConfig to set NetworkManager no-auto-default=* so it stops auto-creating "Wired connection N"
-# DHCP connections on unconfigured interfaces (oslat latency mitigation, OCPBUGS-140850).
-# CAUTION: with no-auto-default=*, every interface requiring connectivity
-# MUST be declared in the ClusterInstance nodeNetwork configuration.
+# DHCP connections on unconfigured interfaces, each retrying DHCP every 45 seconds (OCPBUGS-140850).
+# CAUTION: with no-auto-default=*, every interface that needs an IP address in the host
+# or non-default link settings (such as MTU) MUST be declared in the ClusterInstance
+# nodeNetwork configuration.
 
 cat << EOF
 apiVersion: machineconfiguration.openshift.io/v1

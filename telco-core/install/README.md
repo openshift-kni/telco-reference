@@ -47,23 +47,28 @@ accelerate the time to cluster-ready.
 
 NetworkManager [automatically creates](https://networkmanager.dev/docs/admins/)
 an in-memory DHCP connection ("Wired connection N") on every Ethernet
-interface that has no profile, and each one retries DHCP about every 45 seconds
+interface that has no profile, and each one retries DHCP every 45 seconds
 (OCPBUGS-140850). Prevent it in one of two ways:
 
 | | Install | Day 2 |
 |---|---|---|
-| Set `no-auto-default=*` (reference fix) | `nm-no-auto-default-{master,worker}.yaml` in extra-manifests | Apply the same MachineConfigs, see `../configuration/reference-crs/optional/other/` (node reboot) |
+| Set `no-auto-default=*` (reference fix) | `nm-no-auto-default-{master,worker}.yaml` in extra-manifests | Apply the same MachineConfigs, see `../configuration/reference-crs/required/networking/` (node reboot) |
 | Declare every interface explicitly | ClusterInstance `nodeNetwork` (see `eno2` in `example-standard-clusterinstance.yaml`) | [NodeNetworkConfigurationPolicy](../configuration/reference-crs/optional/networking/nodeNetworkConfigurationPolicy.yaml) through the NMState operator (no node reboot) |
 
 With `no-auto-default=*` there is no fallback auto-configuration, so every
-interface that needs connectivity **must** be declared in `nodeNetwork`,
-otherwise the installation fails or an installed node loses connectivity.
-Declaring non-L3 or unused ports is optional; if you do, use `state: up` with
-`ipv4` and `ipv6` both `enabled: false`.
+interface that needs an IP address in the host or non-default link settings
+(such as MTU) **must** be declared in `nodeNetwork`, otherwise the
+installation fails or an installed node loses connectivity.
+Ports that do not need an IP address or non-default link settings (such as
+MTU), including unused ones, can be left out: NetworkManager still brings them
+link-up, with no IP and no DHCP. Declaring them is optional; if you do, use
+`state: up` with `ipv4` and `ipv6` both `enabled: false`.
 
-A NodeNetworkConfigurationPolicy applies to the
-nodes matched by its `nodeSelector`; settings such as IP addresses usually
-differ per node, so create one per node (or one per group of nodes with
+In Telco Core, install time configuration is preferred, so declare these
+interfaces in `nodeNetwork` as in the table above, and use a
+NodeNetworkConfigurationPolicy only to change them on day 2. A policy applies
+to the nodes matched by its `nodeSelector`; settings such as IP addresses
+usually differ per node, so create one per node (or one per group of nodes with
 identical settings).
 
 ## custom-manifests

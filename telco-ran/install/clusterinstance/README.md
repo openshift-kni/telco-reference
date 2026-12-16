@@ -8,13 +8,13 @@ The `extra-manifests/` directory contains reference CRs that are applied to the 
 
 ### NetworkManager no-auto-default
 
-NetworkManager [automatically creates](https://networkmanager.dev/docs/admins/) an in-memory DHCP connection ("Wired connection N") on every Ethernet interface that has no profile, and each one retries DHCP about every 45 seconds (OCPBUGS-140850). Prevent it in one of two ways:
+NetworkManager [automatically creates](https://networkmanager.dev/docs/admins/) an in-memory DHCP connection ("Wired connection N") on every Ethernet interface that has no profile, and each one retries DHCP every 45 seconds (OCPBUGS-140850). Prevent it in one of two ways:
 
 | | Install | Day 2 (node reboot) |
 |---|---|---|
 | Set `no-auto-default=*` (reference fix) | `99-nm-no-auto-default-{master,worker}` in `extra-manifests/`, referenced by the ClusterInstance `extraManifestsRefs` ConfigMap | Apply the same MachineConfigs |
 | Declare every interface explicitly | ClusterInstance `nodeNetwork` (see `eno2` in `example-sno.yaml`) | MachineConfig that adds a NetworkManager `.nmconnection` file for the interface under `/etc/NetworkManager/system-connections` |
 
-With `no-auto-default=*` there is no fallback auto-configuration, so every interface that needs connectivity **must** be declared in `nodeNetwork`, otherwise the installation fails or an installed node loses connectivity. Declaring non-L3 or unused ports is optional; if you do, use `state: up` with `ipv4` and `ipv6` both `enabled: false`.
+With `no-auto-default=*` there is no fallback auto-configuration, so every interface that needs an IP address in the host or non-default link settings (such as MTU) **must** be declared in `nodeNetwork`, otherwise the installation fails or an installed node loses connectivity. Ports that do not need an IP address or non-default link settings (such as MTU), including unused ones, can be left out: NetworkManager still brings them link-up, with no IP and no DHCP. Declaring them is optional; if you do, use `state: up` with `ipv4` and `ipv6` both `enabled: false`.
 
 The NMState operator is not part of the RAN reference, so day-2 interface changes need a MachineConfig and therefore a node reboot (plan a maintenance window).

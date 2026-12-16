@@ -84,9 +84,11 @@ spec:
                 - ip: 1111:2222:3333:4444::1:20
                   prefix-length: 64
                 enabled: true
-            # The 99-nm-no-auto-default MachineConfig stops NetworkManager from auto-configuring
-            # undeclared interfaces. Any interface that needs connectivity must be declared here.
-            # Declaring ports that do not need L3 is optional; if you do, disable ipv4/ipv6 as shown for eno2.
+            # The 99-nm-no-auto-default MachineConfig stops NetworkManager from creating automatic DHCP
+            # connections on undeclared interfaces. NetworkManager still brings undeclared managed
+            # interfaces link-up, with no IP and no DHCP. Declare an interface here if it needs an IP
+            # address or non-default link settings such as MTU. Declaring other ports is optional; if you
+            # do, disable ipv4/ipv6 as shown for eno2.
             - name: eno2
               state: up
               type: ethernet
