@@ -2,7 +2,7 @@
 apiVersion: policy.open-cluster-management.io/v1
 kind: PolicyGenerator
 metadata:
-  name: core-upgrade-finish
+  name: core-upgrade-finish-5-0
 policyDefaults:
   namespace: ztp-core-policies
   policySets: []
@@ -10,10 +10,10 @@ policyDefaults:
     labelSelector:
       matchLabels:
         common: "core"
-        upgrade-finish: ""
+        upgrade-version-5-0: ""
   remediationAction: "inform"
 policies:
-  - name: core-upgrade-workers-1
+  - name: core-upgrade-workers-1-5-0
     policyAnnotations:
       # Ensure propagation time
       ran.openshift.io/soak-seconds: "30"
@@ -35,7 +35,7 @@ policies:
             - type: Updating
               status: "False"
 
-  - name: core-upgrade-workers-2
+  - name: core-upgrade-workers-2-5-0
     policyAnnotations:
       # Ensure propagation time
       ran.openshift.io/soak-seconds: "30"
@@ -52,7 +52,7 @@ policies:
             - type: Updating
               status: "False"
 
-  - name: core-upgrade-workers-3
+  - name: core-upgrade-workers-3-5-0
     policyAnnotations:
       # Ensure propagation time
       ran.openshift.io/soak-seconds: "30"
@@ -86,9 +86,10 @@ policies:
         complianceType: mustnothave
 
   # Restore original value for maxUnavailable
-  - name: core-custom-mcp-restore-maxavailable-22
+  - name: core-custom-mcp-restore-maxavailable-5-0
     policyAnnotations:
-      ran.openshift.io/ztp-deploy-wave: "31"
+      # Allow time for the MCP limit changes to propagate.
+      ran.openshift.io/soak-seconds: "30"
     manifests:
       # This sets the desired maxUnavailable on the customMCPs
       - path: reference-crs/custom-manifests/mcp-worker-1.yaml

@@ -1,0 +1,20 @@
+# Wait for configuration updates on every non-paused MachineConfigPool not being deleted.
+# Paused pools defer updates during installation and subsequent upgrade hops.
+---
+object-templates-raw: |
+  {{- range (lookup "machineconfiguration.openshift.io/v1" "MachineConfigPool" "" "").items }}
+  {{- if and (not .spec.paused) (not .metadata.deletionTimestamp) }}
+  - complianceType: musthave
+    objectDefinition:
+      apiVersion: machineconfiguration.openshift.io/v1
+      kind: MachineConfigPool
+      metadata:
+        name: {{ .metadata.name }}
+      status:
+        conditions:
+        - type: Updated
+          status: "True"
+        - type: Updating
+          status: "False"
+  {{- end }}
+  {{- end }}
