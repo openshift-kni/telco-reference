@@ -17,9 +17,9 @@ mirror:
     targetCatalog: openshift-marketplace/redhat-operators-disconnected
     packages:
     - name: advanced-cluster-management
-      defaultChannel: release-5.0
+      defaultChannel: stable-5.0
       channels:
-      - name: release-5.0
+      - name: stable-5.0
     - name: multicluster-engine
       defaultChannel: stable-5.0
       channels:
