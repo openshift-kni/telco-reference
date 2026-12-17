@@ -10,6 +10,5 @@ spec:
   source: certified-operators-disconnected
   sourceNamespace: openshift-marketplace
   installPlanApproval: Manual
-  startingCSV: gpu-operator-certified.v26.7.2
 status:
   state: AtLatestKnown

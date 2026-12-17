@@ -1018,4 +1018,3 @@ nvidia_gpu_operator_NvidiaGpuSubscription:
   - spec:
       channel: v26.7
       source: certified-operators-disconnected
-      startingCSV: gpu-operator-certified.v26.7.2
