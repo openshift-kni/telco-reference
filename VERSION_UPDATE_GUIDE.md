@@ -26,11 +26,11 @@ Update operator channel versions in subscription files across all three configur
   - Files: `telco-hub/configuration/reference-crs/required/gitops/gitopsSubscription.yaml`
   - Also: `telco-ran/configuration/argocd/deployment/openshift-gitops-operator.yaml`
 
-- **ACM (Advanced Cluster Management)**: Update to latest
-  - ACM version is OCP version minus 5. OCP version `4.22` → ACM version `2.17`
-  - Channel format: `release-X.Y` (e.g., `release-2.17` → `release-2.18`)
-  - Multi Cluster Engine (MCE) is delivered with ACM. The MCE version is ACM minus 5: ACM version `2.17` → MCE version `2.12`
-  - Also update ACM and MCE versions in mirror registry config (see below)
+- **ACM (Advanced Cluster Management) and Multi Cluster Engine (MCE)**:
+  - For the 5.0 reference, ACM and MCE both use `stable-5.0`. Verify the supported OpenShift/ACM/MCE combination and available catalog channels for each release.
+  - Use `stable-X.Y` for ACM 5.x reference configurations. The [ACM 5.0 release notes](https://docs.redhat.com/en/documentation/red_hat_advanced_cluster_management_for_kubernetes/5.0/whats_new-acm_new) introduce `stable-5.0` and retain `release-5.0` for legacy compatibility; both channels remain supported.
+  - The historical minor-version offsets apply only to the 4.x references: OpenShift `4.22` uses ACM `2.17` (`release-2.17`) and MCE `2.12` (`stable-2.12`). Do not apply these offsets to 5.x references.
+  - Update the ACM Subscription and its kube-compare counterpart, and the ACM/MCE package channels in the mirror registry configuration.
 
 - **ODF (OpenShift Data Foundation)**: **Special case!**
   - ODF releases 2-4 weeks **after** OpenShift GA
@@ -173,8 +173,8 @@ Understanding different operator versioning schemes:
 | ODF | `stable-4.X` | `stable-4.22` | OpenShift version (with delay) |
 | Cluster Logging | `stable-X.Y` | `stable-6.4` | Independent versioning |
 | GitOps | `gitops-X.Y` | `gitops-1.19` | Independent versioning |
-| ACM | `release-X.Y` | `release-2.17` (for OCP 4.22) | Independent versioning |
-| MCE | `stable-X.Y` | `stable-2.12` (for OCP 4.22) | Aligns with ACM version |
+| ACM | `stable-X.Y` for 5.x; `release-X.Y` for 2.x | `stable-5.0`; `release-2.17` (for OCP 4.22) | Verify compatibility for the target release |
+| MCE | `stable-X.Y` | `stable-5.0`; `stable-2.12` (for OCP 4.22) | Supported ACM/MCE pairing for the target release |
 | TALM, MetalLB, SR-IOV | `stable` | `stable` | Rolling channel |
 
 ## Common Pitfalls
