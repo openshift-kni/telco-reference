@@ -17,6 +17,19 @@ spec:
   clusterType: HighlyAvailable
   networkType: "OVNKubernetes"
   cpuPartitioningMode: AllNodes
+  installConfigOverrides: |
+    {
+      "capabilities": {
+        "baselineCapabilitySet": "None",
+        "additionalEnabledCapabilities": [
+          "NodeTuning",
+          "OperatorLifecycleManager",
+          "Ingress",
+          "CompatibilityRequirements",
+          "ClusterAPI"
+        ]
+      }
+    }
   # Include references to extraManifest ConfigMaps.
   extraManifestsRefs:
     - name: sno-extra-manifest-configmap
