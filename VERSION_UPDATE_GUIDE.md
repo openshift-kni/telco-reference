@@ -27,7 +27,8 @@ Update operator channel versions in subscription files across all three configur
   - Also: `telco-ran/configuration/argocd/deployment/openshift-gitops-operator.yaml`
 
 - **ACM (Advanced Cluster Management) and Multi Cluster Engine (MCE)**:
-  - For the post-5.0 references, use the target release's ACM and MCE channels: for the 5.1 reference, ACM uses `release-5.1` and MCE uses `stable-5.1`.
+  - For the post-5.0 references, use the target release's ACM and MCE channels: for the 5.1 reference, ACM uses `stable-5.1` and MCE uses `stable-5.1`.
+  - Use `stable-X.Y` for ACM 5.x reference configurations. The [ACM 5.0 release notes](https://docs.redhat.com/en/documentation/red_hat_advanced_cluster_management_for_kubernetes/5.0/whats_new-acm_new) introduce `stable-5.0` and retain `release-5.0` for legacy compatibility; both channels remain supported.
   - Do not apply the historical minor-version offsets used by the 4.x references. Verify the supported OpenShift/ACM/MCE combination and available catalog channels for each release.
   - Update the ACM Subscription and its kube-compare counterpart, and the ACM/MCE package channels in the mirror registry configuration.
   - Review the MCE Subscription overrides in `acmMCH.yaml` and ACM/MCE component image tags in `addPluginsPolicy.yaml`, including their comparison variants and overlay patches.
@@ -170,7 +171,7 @@ Understanding different operator versioning schemes:
 | ODF | `stable-4.X` | `stable-4.22` | OpenShift version (with delay) |
 | Cluster Logging | `stable-X.Y` | `stable-6.4` | Independent versioning |
 | GitOps | `gitops-X.Y` | `gitops-1.19` | Independent versioning |
-| ACM | `release-X.Y` | `release-5.1` | Target post-5.0 reference release; verify compatibility |
+| ACM | `stable-X.Y` | `stable-5.1` | Target post-5.0 reference release; verify compatibility |
 | MCE | `stable-X.Y` | `stable-5.1` | Supported ACM/MCE pairing for the target release |
 | TALM, MetalLB, SR-IOV | `stable` | `stable` | Rolling channel |
 
@@ -232,7 +233,7 @@ grep -r "^kind: ClusterInstance"
 
 ```
 Update all version references for OpenShift 5.1
-- ACM: release-5.1
+- ACM: stable-5.1
 - MCE: stable-5.1
 - GitOps Operator: 1.21
 - Cluster Logging Operator: 6.7

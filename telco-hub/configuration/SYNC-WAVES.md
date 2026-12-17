@@ -163,6 +163,16 @@ Services and resources that require validated, ready storage infrastructure.
 
 **Rationale:** These services create storage claims or depend on storage infrastructure being validated and ready for use.
 
+### **Sync-Wave 99: Temporary GitOps RBAC Handover**
+
+**Resources:**
+
+- `reference-crs/required/gitops-apps/gitops-policy-rolebinding.yaml` - ClusterRoleBinding (`hub-rds-gitops`)
+
+**Rationale:** During upgrades, establish the replacement permissions for the ArgoCD application controller before pruning the legacy `gitops-cluster` and `gitops-policy` bindings at wave 100. This ordering prevents the controller from losing the permissions needed to complete the sync.
+
+This is a temporary upgrade mechanism. Restore the binding to wave 100 and remove this exception once supported upgrade paths no longer require the legacy RBAC handover.
+
 ### **Sync-Wave 100: ZTP Components**
 
 Zero Touch Provisioning installation components deployed after the platform is fully operational.
@@ -182,7 +192,6 @@ Zero Touch Provisioning installation components deployed after the platform is f
 **ZTP Roles and Bindings:**
 
 - `reference-crs/required/gitops-apps/gitops-cluster-clusterrole.yaml` - ClusterRole
-- `reference-crs/required/gitops-apps/gitops-policy-rolebinding.yaml` - ClusterRoleBinding
 
 **Rationale:** ZTP components represent the final deployment phase when all platform services are ready.
 
@@ -196,10 +205,10 @@ Zero Touch Provisioning installation components deployed after the platform is f
 
 ## Validation
 
-✅ Registry → Namespaces → Operators → ArgoCD → Independent → Policies & Validation → Storage-Dependent → ZTP
+✅ Registry → Namespaces → Operators → ArgoCD → Independent → Policies & Validation → Storage-Dependent → GitOps RBAC Handover → ZTP
 
 ## Implementation
 
-**8 Sync-Waves** | **68 Resources** | **All Dependencies Ordered**
+**9 Sync-Waves** | **68 Resources** | **All Dependencies Ordered**
 
 Provides robust, maintainable foundation for deterministic roll outs of telco-hub deployments.

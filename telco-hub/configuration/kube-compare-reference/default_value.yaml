@@ -283,6 +283,24 @@ required_acm_acmMirrorRegistryCM:
           pull-from-mirror = "tag-only"
       [[registry]]
         prefix = ""
+        location = "registry.redhat.io/oadp"
+        [[registry.mirror]]
+          location = "<registry.example.com:8443>/oadp"
+          pull-from-mirror = "digest-only"
+      [[registry]]
+        prefix = ""
+        location = "registry.redhat.io/openshift-gitops-1"
+        [[registry.mirror]]
+          location = "<registry.example.com:8443>/openshift-gitops-1"
+          pull-from-mirror = "digest-only"
+      [[registry]]
+        prefix = ""
+        location = "registry.redhat.io/rh-sso-7"
+        [[registry.mirror]]
+          location = "<registry.example.com:8443>/rh-sso-7"
+          pull-from-mirror = "digest-only"
+      [[registry]]
+        prefix = ""
         location = "registry.redhat.io/openshift-logging"
         [[registry.mirror]]
           location = "<registry.example.com:8443>/openshift-logging"
