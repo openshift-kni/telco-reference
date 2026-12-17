@@ -10,6 +10,7 @@ spec:
   name: job-set
   source: redhat-operators-disconnected
   sourceNamespace: openshift-marketplace
-  startingCSV: jobset-operator.v1.0.1
   installPlanApproval: Automatic
+status:
+  state: AtLatestKnown
   

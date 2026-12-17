@@ -10,5 +10,6 @@ spec:
   name: kueue-operator
   source: redhat-operators-disconnected
   sourceNamespace: openshift-marketplace
-  startingCSV: kueue-operator.v1.5.0
   installPlanApproval: Automatic
+status:
+  state: AtLatestKnown
