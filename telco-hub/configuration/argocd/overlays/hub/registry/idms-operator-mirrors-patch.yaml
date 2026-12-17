@@ -12,6 +12,9 @@
     - <registry.example.com:8443>/odf4
     source: registry.redhat.io/odf4
   - mirrors:
+    - <registry.example.com:8443>/odf5
+    source: registry.redhat.io/odf5
+  - mirrors:
     - <registry.example.com:8443>/rhel9
     source: registry.redhat.io/rhel9
   - mirrors:
@@ -32,3 +35,12 @@
   - mirrors:
     - <registry.example.com:8443>/multicluster-engine/assisted-installer-agent-rhel9
     source: registry.redhat.io/multicluster-engine/assisted-installer-agent-rhel9
+  - mirrors:
+    - <registry.example.com:8443>/openshift4
+    source: registry.redhat.io/openshift4
+  - mirrors:
+    - <registry.example.com:8443>/openshift-logging
+    source: registry.redhat.io/openshift-logging
+  - mirrors:
+    - <registry.example.com:8443>/cert-manager
+    source: registry.redhat.io/cert-manager
