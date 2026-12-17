@@ -33,6 +33,20 @@ spec:
       retentionResolution1h: {{ .spec.advanced.retentionConfig.retentionResolutionRaw | default "15d"}}
   enableDownsampling: true
   instanceSize: {{ .spec.storageConfig.instanceSize | default "default" }}
+  capabilities:
+    platform:
+      metrics:
+        default:
+          enabled: false
+      analytics:
+        namespaceRightSizingRecommendation:
+          enabled: false
+        virtualizationRightSizingRecommendation:
+          enabled: false
+        workloadRightSizingRecommendation:
+          enabled: false
+        podRightSizingRecommendation:
+          enabled: false
   observabilityAddonSpec:
     enableMetrics: true
     interval: 300
