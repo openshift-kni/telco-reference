@@ -37,16 +37,23 @@ convert these CRs to Policy locally using the same binary. For example:
 
 #### Policy Generators
 
-There are three reference PolicyGenerator CRs.
+There are six reference PolicyGenerator CRs.
 
 * `core-baseline` contains fixed required content
 * `core-overlay` contains content where updates/patches are expected. This
   reference also contains the optional components
-* `core-upgrade` contains policies which can be used to upgrade a cluster from
-  the prior release to the current release.
-* `core-upgrade-finish` contains policies which release MachineConfigPool worker
-  nodes for upgrade. These are typically independent of version and only need to
-  be defined once.
+* `core-upgrade-policies` contains the release specific policies which upgrade
+  a cluster from the prior release to the current release. Include the copy
+  from each release the cluster is upgrading through.
+* `core-upgrade-precache` contains optional policies which pre-pull the release
+  and OLM images onto the nodes ahead of the upgrade maintenance window.
+* `core-upgrade-mcps` contains policies which release MachineConfigPool worker
+  nodes for upgrade, one MCP at a time. Policy names and placement labels
+  carry the release version so multiple releases can be rendered together.
+* `core-finish` contains the customer specific MCP policies used during
+  initial installation. Its unpause policy is bound only until the `ztp-done`
+  label is applied to a cluster. The MCP-limit policy remains bound and is
+  reused to restore `maxUnavailable` after upgrades.
 
 Other custom content can be added through additional PolicyGenerator CRs.
 
@@ -73,30 +80,80 @@ is needed. The ConfigMap name is the cluster name eg cluster-1234
 - Current set of keys are fixed values
 
 ### Upgrading
-The `core-upgrade.yaml` PolicyGenerator generates policies which support an
+The `core-upgrade-policies.yaml` PolicyGenerator generates policies which support an
 automated upgrade of the Core cluster. These policies can be used in support of
-a single release upgrade or for an EUS-EUS upgrade which involves a double
+a single release upgrade or for an EUS/ELC upgrade which involves a double
 upgrade. In the case of a double upgrade the worker nodes remain paused while
-the control plane is upgraded twice using the `core-upgrade.yaml` policies from
+the control plane is upgraded twice using the `core-upgrade-policies.yaml` policies from
 both releases. When both control plane upgrades are complete the worker nodes
 are released to upgrade once. Regardless of single or double release upgrade the
 sequence for each release upgrade are the same:
- * **Upgrade prep**: Prepare for the upgrade by moving CatalogSource, pausing worker
+ * **Update registry**: Run `core-overlay-registry-##` in `core-overlay.yaml`
+   first at each hop to select that release's CatalogSource. IDMS must roll
+   out to all nodes before the first `core-upgrade-prep-*` pauses worker MCPs,
+   so control-plane pods and worker DaemonSets can pull images during the
+   upgrade. The registry policy waits for every non-paused MCP to finish
+   updating. Keep IDMS content identical across hops, because workers remain
+   paused until the final worker-release stage. CatalogSource updates do not
+   trigger MCO node rollouts; IDMS changes can cordon and drain nodes in
+   unpaused MCPs. See the documented conditions and policy binding instructions
+   in [examples/README.md](examples/README.md#double-hop).
+ * **Upgrade prep**: Prepare for the upgrade by pausing worker
    MachineConfigPools and any other pre-work. This is the `core-upgrade-prep-##`
-   policy in `core-upgrade.yaml`
+   policy in `core-upgrade-policies.yaml`
  * **Upgrade OpenShift**: Upgrade the OpenShift control plane to the desired target
    release. This must be a valid upgrade path and must comply with the k8s
    requirement that you move through y-stream releases sequentially. This is the
-   `core-upgrade-ocp-##` policy in `core-upgrade.yaml`
+   `core-upgrade-ocp-##` policy in `core-upgrade-policies.yaml`
  * **Upgrade OLM day-2**: Upgrade any day-2 OLM operators as needed. Confirm
    compatibility of the Operator version with underlying OpenShift version. This
-   is the `core-upgrade-olm-##` policy in `core-upgrade.yaml`
+   is the `core-upgrade-olm-##` policy in `core-upgrade-policies.yaml`
  * **Validation/completion**: Validation checks to ensure upgrade has
    completed. This is the `core-upgrade-validate-##` policy in
-   `core-upgrade.yaml`
+   `core-upgrade-policies.yaml`
  * **Release workers**: Allow worker nodes to update. This is only done at the end
    of the second upgrade in two-release upgrade scenarios. This is the
-   `core-upgrade-workers-#` policies in `core-upgrade-finish.yaml`
+   `core-upgrade-workers-N-5-1` policies in `core-upgrade-mcps.yaml`
+
+The following overview applies to both single and double hops. `R` is the
+policy suffix for the current hop's target release (`5-0` or `5-1`). TALM
+runs policies in order within each CGU; `blockingCRs` sequences the CGUs.
+
+```mermaid
+flowchart TD
+    precache["Optional pre-caching CGU<br/><code>core-upgrade-precache-*</code><br/>Pre-pull images and verify readiness"]
+
+    subgraph hop["Upgrade CGU — one per release hop"]
+        registry["<code>core-overlay-registry-R</code><br/>Select this hop's catalog and apply IDMS<br/>Wait for non-paused MCPs to finish updating"]
+        prep["<code>core-upgrade-prep-R</code><br/>Pause worker MCPs"]
+        ocp["<code>core-upgrade-ocp-R</code><br/>Upgrade the control plane"]
+        olm["<code>core-upgrade-olm-R</code><br/>Upgrade day-2 operators"]
+        validate["<code>core-upgrade-validate-R</code><br/>Validate this hop"]
+        registry --> prep --> ocp --> olm --> validate
+    end
+
+    nextHop{"Another release hop?"}
+
+    subgraph finish["Finish CGU — after the final hop only"]
+        workers["<code>core-upgrade-workers-N-5-1</code><br/>Unpause and update worker MCPs in sequence"]
+        cleanup["<code>core-upgrade-precache-cleanup-5-1</code><br/>Remove pre-caching resources"]
+        workers --> cleanup
+    end
+
+    restore["Separate MCP restore CGU<br/><code>core-custom-mcp-set-maxavailable-5-1</code><br/>Restore steady-state worker disruption limits"]
+
+    precache -.-> registry
+    validate --> nextHop
+    nextHop -->|"Yes: switch version label; keep workers paused"| registry
+    nextHop -->|No| workers
+    cleanup --> restore
+```
+
+Before the first worker pause, IDMS must reach all nodes, including workers.
+For a double hop, keep IDMS identical between releases; the second registry
+step changes the catalog while workers remain paused. Workers update only
+once, after the final hop. MCP limit restoration uses a separate CGU so its
+settings do not conflict with the worker-release policies.
 
 #### Pre-caching (optional)
 The `core-upgrade-precache.yaml` PolicyGenerator defines policies that pre-pull
@@ -121,12 +178,12 @@ its `ManagedCluster` resource. This label is independent of the version labels
 used by the upgrade policies, allowing pre-caching to begin before the upgrade
 maintenance window.
 
-The `core-upgrade-precache-validator-22` policy checks that pre-caching has
+The `core-upgrade-precache-validator-5-1` policy checks that pre-caching has
 completed on all nodes by verifying that `currentGeneration == desiredGeneration`
 for each `PinnedImageSet`.
 
-After the upgrade completes, the `core-upgrade-precache-cleanup-22` policy in
-`core-upgrade-finish.yaml` removes the four `PinnedImageSet` CRs. This policy
+After the upgrade completes, the `core-upgrade-precache-cleanup-5-1` policy in
+`core-upgrade-policies.yaml` removes the four `PinnedImageSet` CRs. This policy
 uses `mustnothave` compliance so it is safe to include even when pre-caching was
 not used — it is compliant when the objects do not exist.
 
@@ -157,120 +214,48 @@ specific:
 
 #### Orchestrating upgrade
 With the prep, ocp, olm and completion policies defined the upgrade can be
-orchestrated by enforcing those policies in the correct order. This can be done
-with the Topology Aware Lifecycle Manager operator. This operator works by
-reconciling ClusterGroupUpgrade CRs in which the set of policies, and the order
-in which to enforce them, is defined. For a double upgrade scenario which
-updates the worker nodes after the second control-plane upgrade the set of CGU
-CRs to use would look similar to these:
+orchestrated by enforcing those policies in the correct order. This is done with
+the Topology Aware Lifecycle Manager (TALM) operator, which reconciles
+ClusterGroupUpgrade (CGU) CRs defining the set of policies and the order in
+which to enforce them.
 
-First control plane upgrade:
-```
----
-apiVersion: ran.openshift.io/v1alpha1
-kind: ClusterGroupUpgrade
-metadata:
-  name: upgrade-19
-  namespace: default
-spec:
-  actions:
-    afterCompletion:
-      deleteClusterLabels:
-        upgrade-version-4-19: ""
-      deleteObjects: true
-  clusters:
-  - test-cluster
-  enable: true
-  managedPolicies:
-    - core-upgrade-prep-19
-    - core-upgrade-ocp-19
-    - core-upgrade-olm-19
-    - core-upgrade-validate-19
-  remediationStrategy:
-    maxConcurrency: 1
-    timeout: 480
+Reference CGU CRs covering the single hop, double hop, optional pre-caching
+prestage and worker release are provided in [examples/](examples/), which
+describes each file and the labels it needs.
+
+The ManagedCluster `version` label is typically set through GitOps-managed
+ClusterInstance `extraLabels`. TALM/CGU can change it during upgrades because
+ClusterInstance reapplies the label only when its spec changes. In GitOps,
+change `extraLabels.ManagedCluster.version` from `"5.0"` to `"5.1"` either
+before applying the upgrade labels or after the upgrade completes. This prevents
+later ClusterInstance spec changes from restoring the old version label.
+
+Each CGU selects its target clusters by upgrade label. Keep that label until
+all selected stages for that release complete. The `version` label selects the configuration
+policies for the current hop's target release. For a single hop to 5.1:
+
+```bash
+oc label --overwrite managedcluster <cluster> \
+  version=5.1 upgrade-version-5-1=
+oc apply -f examples/cgu-upgrade.yaml
+oc apply -f examples/cgu-upgrade-finish.yaml
 ```
 
-Second control plane upgrade:
-```
----
-apiVersion: ran.openshift.io/v1alpha1
-kind: ClusterGroupUpgrade
-metadata:
-  name: upgrade-20
-  namespace: default
-spec:
-  actions:
-    afterCompletion:
-      deleteClusterLabels:
-        upgrade-version-4-20: ""
-      deleteObjects: true
-  clusters:
-  - test-cluster
-  enable: true
-  managedPolicies:
-    - core-upgrade-prep-20
-    - core-upgrade-ocp-20
-    - core-upgrade-olm-20
-    - core-upgrade-validate-20
-  remediationStrategy:
-    maxConcurrency: 1
-    timeout: 480
-  blockingCRs:
-  - name: upgrade-19
-    namespace: default
-```
+For a 4.22 → 5.0 → 5.1 double hop, start with `version=5.0` and both upgrade
+labels. The first CGU sets `version=5.1` in `afterCompletion`, binding the next
+release's configuration policies. Both CGUs and the finish CGUs can be
+created together; `blockingCRs` sequences them. The registry policy keeps its
+normal version placement and is reused first by each hop's CGU. This ensures
+IDMS and CatalogSource content is defined only in that release's
+`core-overlay.yaml` generator.
 
-Release worker nodes:
-```
----
-apiVersion: ran.openshift.io/v1alpha1
-kind: ClusterGroupUpgrade
-metadata:
-  name: upgrade-finish
-  namespace: default
-spec:
-  clusters:
-  - test-cluster
-  enable: true
-  managedPolicies:
-    # These policies unpause the MCP
-    - core-upgrade-workers-1
-    - core-upgrade-workers-2
-    - core-upgrade-workers-3
-  remediationStrategy:
-    maxConcurrency: 1
-    timeout: 480
-  blockingCRs:
-  - name: upgrade-20
-    namespace: default
-```
+Finish policies use the same `upgrade-version-*` placement as the rest of
+their release's upgrade policies. They remain in `inform` until a CGU names
+them. Hop 1 removes its label on completion; the final hop retains its label
+through worker release and MCP restore. The final restore CGU removes it.
 
-(Optional) In case you want to add pre-caching as a prestage step before the 
-standard upgrade CGUs, a typical CGU sequence run in a previous maintenance window
-would look similar to:
-
-```
----
-apiVersion: ran.openshift.io/v1alpha1
-kind: ClusterGroupUpgrade
-metadata:
-  name: upgrade-precache
-  namespace: default
-spec:
-  actions:
-    afterCompletion:
-      deleteObjects: true
-  clusters:
-  - test-cluster
-  enable: true
-  managedPolicies:
-    - core-upgrade-precache-controlplane-22
-    - core-upgrade-precache-worker-22
-  remediationStrategy:
-    maxConcurrency: 1
-    timeout: 480
-```
+See [examples/README.md](examples/README.md) for complete commands and
+release-5.0 policy setup.
 
 
 ## Contributing
