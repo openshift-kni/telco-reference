@@ -1,0 +1,24 @@
+{{- $selector := .spec.selector.matchExpressions | default (list (dict "key" "node-role.kubernetes.io/worker")) }}
+{{- $unhealthyConditions := .spec.unhealthyConditions | default (list (dict "duration" "60s") (dict "duration" "60s")) }}
+apiVersion: remediation.medik8s.io/v1alpha1
+kind: NodeHealthCheck
+metadata:
+  name: nhc-worker-self
+spec:
+  minHealthy: {{ .spec.minHealthy | default "75%" }}
+  remediationTemplate:
+    apiVersion: self-node-remediation.medik8s.io/v1alpha1
+    kind: SelfNodeRemediationTemplate
+    name: self-node-remediation-outofservicetaint-strategy-template
+    namespace: openshift-workload-availability
+  selector:
+    matchExpressions:
+    - key: {{ (index $selector 0).key | default "node-role.kubernetes.io/worker" }}
+      operator: Exists
+  unhealthyConditions:
+  - duration: {{ (index $unhealthyConditions 0).duration | default "60s" }}
+    status: 'False'
+    type: Ready
+  - duration: {{ (index $unhealthyConditions 1).duration | default "60s" }}
+    status: 'Unknown'
+    type: Ready

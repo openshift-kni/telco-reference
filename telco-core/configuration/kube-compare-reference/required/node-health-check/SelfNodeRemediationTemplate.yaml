@@ -1,0 +1,24 @@
+{{- $spec := .spec | default dict }}
+{{- $template := $spec.template | default dict }}
+{{- $templateSpec := $template.spec | default dict }}
+{{- $otherSpec := omit $spec "template" }}
+{{- $otherTemplate := omit $template "spec" }}
+{{- $otherTemplateSpec := omit $templateSpec "remediationStrategy" }}
+apiVersion: self-node-remediation.medik8s.io/v1alpha1
+kind: SelfNodeRemediationTemplate
+metadata:
+  name: self-node-remediation-outofservicetaint-strategy-template
+  namespace: openshift-workload-availability
+spec:
+  template:
+    spec:
+      remediationStrategy: OutOfServiceTaint
+{{- if $otherTemplateSpec }}
+{{ toYaml $otherTemplateSpec | nindent 6 }}
+{{- end }}
+{{- if $otherTemplate }}
+{{ toYaml $otherTemplate | nindent 4 }}
+{{- end }}
+{{- if $otherSpec }}
+{{ toYaml $otherSpec | nindent 2 }}
+{{- end }}
