@@ -60,6 +60,8 @@ spec:
         interfaces:
           - name: eno1
             macAddress: "AA:BB:CC:DD:EE:11"
+          - name: eno2
+            macAddress: "AA:BB:CC:DD:EE:12"
         config:
           interfaces:
             - name: eno1
@@ -72,6 +74,18 @@ spec:
                 address:
                 - ip: 1111:2222:3333:4444::aaaa:1
                   prefix-length: 64
+            # The 99-nm-no-auto-default MachineConfig stops NetworkManager from creating automatic DHCP
+            # connections on undeclared interfaces. NetworkManager still brings undeclared managed
+            # interfaces link-up, with no IP and no DHCP. Declare an interface here if it needs an IP
+            # address or non-default link settings such as MTU. Declaring other ports is optional; if you
+            # do, disable ipv4/ipv6 as shown for eno2.
+            - name: eno2
+              type: ethernet
+              state: up
+              ipv4:
+                enabled: false
+              ipv6:
+                enabled: false
           dns-resolver:
             config:
               search:

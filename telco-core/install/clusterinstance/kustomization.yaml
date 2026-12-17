@@ -13,6 +13,8 @@ configMapGenerator:
   - extra-manifests/mc_rootless_pods_selinux.yaml
   - extra-manifests/mount_namespace_config_master.yaml
   - extra-manifests/mount_namespace_config_worker.yaml
+  - extra-manifests/nm-no-auto-default-master.yaml
+  - extra-manifests/nm-no-auto-default-worker.yaml
   - extra-manifests/sctp_module_mc.yaml
   - extra-manifests/worker-load-kernel-modules.yaml
   # Optional: load video at boot for roles whose precompiled NVIDIA driver needs it.
