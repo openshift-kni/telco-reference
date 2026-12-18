@@ -93,6 +93,11 @@
         },
         "status": {
           "properties": {
+            "conditions": {
+              "type": "array",
+              "x-kubernetes-patch-strategy": "merge",
+              "x-kubernetes-patch-merge-key": "type"
+            },
             "matchList": {
               "type": "array",
               "x-kubernetes-patch-strategy": "merge",
