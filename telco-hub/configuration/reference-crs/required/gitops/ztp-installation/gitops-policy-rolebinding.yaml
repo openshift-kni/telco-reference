@@ -17,7 +17,11 @@ kind: ClusterRoleBinding
 metadata:
   name: hub-rds-gitops
   annotations:
-    argocd.argoproj.io/sync-wave: "100"
+    # Establish replacement permissions before pruning the legacy
+    # gitops-cluster and gitops-policy bindings at wave 100.
+    # Restore wave 100 once supported upgrade paths no longer
+    # require this RBAC handover.
+    argocd.argoproj.io/sync-wave: "99"
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
