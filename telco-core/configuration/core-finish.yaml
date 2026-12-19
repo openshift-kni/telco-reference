@@ -78,6 +78,8 @@ policies:
   - name: core-custom-mcp-set-maxavailable-5-0
     policyAnnotations:
       ran.openshift.io/ztp-deploy-wave: "201"
+      # Allow time for the MCP limit changes to propagate.
+      ran.openshift.io/soak-seconds: "30"
     manifests:
       # This sets the desired maxUnavailable on the customMCPs
       - path: reference-crs/custom-manifests/mcp-worker-1.yaml

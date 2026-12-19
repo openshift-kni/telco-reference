@@ -8,8 +8,12 @@ resources:
 generators:
   - core-baseline.yaml
   - core-overlay.yaml
-  - core-upgrade.yaml
   - core-finish.yaml
+  # Release specific upgrade policies. Include the copy from each release the
+  # cluster is upgrading through.
+  - core-upgrade.yaml
+  # Release-specific worker policies run after the final control plane upgrade.
+  - core-upgrade-finish.yaml
   # Optional: pre-cache images ahead of the upgrade window using PinnedImageSet CRs.
   # Label target clusters with upgrade-precache: "" to activate.
   - core-upgrade-precache.yaml
