@@ -1,0 +1,232 @@
+# Day-0 two-node (DualReplica) HighlyAvailable example.
+# Content mirrors a validated IPv4 DualReplica ClusterInstance (2× master).
+# Create example-2node-ns.yaml and example-2node-secrets.yaml in the same namespace first:
+#   cp-0-worker, cp-1-worker, assisted-deployment-pull-secret
+#
+# DualReplica notes:
+#  - holdInstallation: false (unhold only after BMH healthy)
+#  - bmcAddress: redfish-virtualmedia+https://… (fencing credentials need port/https)
+#  - short hostName cp-0 / cp-1 (TNF fencing jobs / OCPEDGE-2231)
+#  - ManagedCluster extraLabels for Day-1 placement
+#  - IPv4 only (IPv6 not used/validated here)
+---
+apiVersion: siteconfig.open-cluster-management.io/v1alpha1
+kind: ClusterInstance
+metadata:
+  name: "example-ai-2node"
+  namespace: "example-ai-2node"
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  apiVIPs:
+    - "192.0.2.50"
+  ingressVIPs:
+    - "192.0.2.51"
+  additionalNTPSources:
+    - "192.0.2.10"
+  baseDomain: "example.com"
+  clusterImageSetNameRef: "openshift-4.22"
+  clusterName: "example-ai-2node"
+  clusterNetwork:
+    - cidr: "10.128.0.0/14"
+      hostPrefix: 23
+  clusterType: HighlyAvailable
+  cpuPartitioningMode: AllNodes
+  extraLabels:
+    ManagedCluster:
+      name: "example-ai-2node"
+      # Bound at Day-0; wave-0 etcd inform policy gates Day-1 (TALM) until co/etcd is healthy.
+      group-du-2node: ""
+      common: "true"
+      du-profile: "latest"
+  holdInstallation: false
+  extraManifestsRefs:
+    - name: sno-extra-manifest-configmap
+  installConfigOverrides: |
+    {
+      "capabilities": {
+        "baselineCapabilitySet": "None",
+        "additionalEnabledCapabilities": [
+          "NodeTuning",
+          "OperatorLifecycleManager",
+          "Ingress",
+          "baremetal",
+          "Console",
+          "CSISnapshot",
+          "Storage",
+          "marketplace",
+          "Build",
+          "ImageRegistry"
+        ]
+      }
+    }
+  machineNetwork:
+    - cidr: "192.0.2.0/25"
+  networkType: "OVNKubernetes"
+  pullSecretRef:
+    name: "assisted-deployment-pull-secret"
+  serviceNetwork:
+    - cidr: "172.30.0.0/16"
+  sshPublicKey: "ssh-rsa AAAA..."
+  templateRefs:
+    - name: ai-cluster-templates-v1
+      namespace: open-cluster-management
+  nodes:
+    - automatedCleaningMode: "disabled"
+      extraAnnotations:
+        BareMetalHost:
+          bmac.agent-install.openshift.io/create-fencing-credentials-secret: "true"
+      bmcAddress: "redfish-virtualmedia+https://192.0.2.168/redfish/v1/Systems/1"
+      bmcCredentialsName:
+        name: "cp-0-worker"
+      bootMACAddress: "50:7c:6f:83:67:98"
+      bootMode: "UEFI"
+      hostName: "cp-0"
+      ironicInspect: "disabled"
+      nodeNetwork:
+        interfaces:
+          - name: "enp33s0f0"
+            macAddress: "50:7c:6f:83:67:98"
+        config:
+          interfaces:
+            - name: enp33s0f0
+              type: ethernet
+              state: up
+              mac-address: "50:7c:6f:83:67:98"
+              ipv4:
+                address:
+                  - ip: 192.0.2.11
+                    prefix-length: 25
+                enabled: true
+                dhcp: false
+              ipv6:
+                dhcp: false
+                autoconf: false
+                enabled: false
+            # Disable sibling NICs on same L2 (Assisted: non-overlapping-subnets / packet-loss)
+            - name: enp33s0f1
+              type: ethernet
+              state: down
+              ipv4:
+                enabled: false
+              ipv6:
+                enabled: false
+            - name: ens3f0
+              type: ethernet
+              state: down
+              ipv4:
+                enabled: false
+              ipv6:
+                enabled: false
+            - name: ens3f1
+              type: ethernet
+              state: down
+              ipv4:
+                enabled: false
+              ipv6:
+                enabled: false
+            - name: ens3f3
+              type: ethernet
+              state: down
+              ipv4:
+                enabled: false
+              ipv6:
+                enabled: false
+          dns-resolver:
+            config:
+              server:
+                - 192.0.2.8
+              search:
+                - example.com
+          routes:
+            config:
+              - destination: '0.0.0.0/0'
+                next-hop-address: '192.0.2.1'
+                next-hop-interface: enp33s0f0
+                table-id: 254
+      role: "master"
+      # OS = sdb. Assisted inventory byPath uses ata-N.0 (exact match required).
+      rootDeviceHints:
+        deviceName: "/dev/disk/by-path/pci-0000:46:00.0-ata-2.0"
+      templateRefs:
+        - name: ai-node-templates-v1
+          namespace: open-cluster-management
+    - automatedCleaningMode: "disabled"
+      extraAnnotations:
+        BareMetalHost:
+          bmac.agent-install.openshift.io/create-fencing-credentials-secret: "true"
+      bmcAddress: "redfish-virtualmedia+https://192.0.2.169/redfish/v1/Systems/1"
+      bmcCredentialsName:
+        name: "cp-1-worker"
+      bootMACAddress: "50:7C:6F:83:68:08"
+      bootMode: "UEFI"
+      hostName: "cp-1"
+      ironicInspect: "disabled"
+      nodeNetwork:
+        interfaces:
+          - name: "enp33s0f0"
+            macAddress: "50:7C:6F:83:68:08"
+        config:
+          interfaces:
+            - name: enp33s0f0
+              type: ethernet
+              state: up
+              mac-address: "50:7C:6F:83:68:08"
+              ipv4:
+                address:
+                  - ip: 192.0.2.12
+                    prefix-length: 25
+                enabled: true
+                dhcp: false
+              ipv6:
+                dhcp: false
+                autoconf: false
+                enabled: false
+            # Disable sibling NICs on same L2 (Assisted: non-overlapping-subnets / packet-loss)
+            - name: enp33s0f1
+              type: ethernet
+              state: down
+              ipv4:
+                enabled: false
+              ipv6:
+                enabled: false
+            - name: ens3f0
+              type: ethernet
+              state: down
+              ipv4:
+                enabled: false
+              ipv6:
+                enabled: false
+            - name: ens3f1
+              type: ethernet
+              state: down
+              ipv4:
+                enabled: false
+              ipv6:
+                enabled: false
+            - name: ens3f3
+              type: ethernet
+              state: down
+              ipv4:
+                enabled: false
+              ipv6:
+                enabled: false
+          dns-resolver:
+            config:
+              server:
+                - 192.0.2.8
+              search:
+                - example.com
+          routes:
+            config:
+              - destination: '0.0.0.0/0'
+                next-hop-address: '192.0.2.1'
+                next-hop-interface: enp33s0f0
+                table-id: 254
+      role: "master"
+      # OS = sdb. Assisted inventory byPath uses ata-N.0 (exact match required).
+      rootDeviceHints:
+        deviceName: "/dev/disk/by-path/pci-0000:46:00.0-ata-2.0"
+      templateRefs:
+        - name: ai-node-templates-v1
+          namespace: open-cluster-management
