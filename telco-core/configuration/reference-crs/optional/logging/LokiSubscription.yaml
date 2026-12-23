@@ -1,0 +1,15 @@
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: loki-operator
+  namespace: openshift-operators-redhat
+spec:
+  # Keep this aligned with the Cluster Logging Operator channel (stable-6.7).
+  channel: "stable-6.7"
+  installPlanApproval: Manual
+  name: loki-operator
+  source: redhat-operators-disconnected
+  sourceNamespace: openshift-marketplace
+status:
+  state: AtLatestKnown

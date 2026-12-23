@@ -1,23 +1,51 @@
+# Require the local audit/infrastructure route only when the optional LokiStack
+# is installed; keep external outputs and their site-specific settings variable.
 apiVersion: observability.openshift.io/v1
 kind: ClusterLogForwarder
 metadata:
   name: instance
   namespace: openshift-logging
 spec:
-  {{- if .spec.outputs }}
+  {{- $loki := lookupCR "loki.grafana.com/v1" "LokiStack" "openshift-logging" "logging-loki" }}
+  {{- $localOutput := dict "name" "loki-local" "type" "lokiStack" "lokiStack" (dict "target" (dict "name" "logging-loki" "namespace" "openshift-logging") "authentication" (dict "token" (dict "from" "serviceAccount"))) "tls" (dict "ca" (dict "key" "service-ca.crt" "configMapName" "openshift-service-ca.crt")) }}
+  {{- $localPipeline := dict "name" "infra-audit-to-local-loki" "inputRefs" (list "audit" "infrastructure") "outputRefs" (list "loki-local") }}
+  {{- $outputs := list }}
+  {{- $localOutputSeen := false }}
+  {{- range .spec.outputs }}
+    {{- if and $loki (eq .name "loki-local") }}
+      {{- $outputs = append $outputs $localOutput }}
+      {{- $localOutputSeen = true }}
+    {{- else }}
+      {{- $outputs = append $outputs . }}
+    {{- end }}
+  {{- end }}
+  {{- if and $loki (not $localOutputSeen) }}
+    {{- $outputs = append $outputs $localOutput }}
+  {{- end }}
+  {{- if $outputs }}
   outputs:
-  - name: {{ (index .spec.outputs 0).name }}
-    type: kafka
-    kafka:
-      url: {{ (index .spec.outputs 0).kafka.url }}
+    {{- $outputs | toYaml | nindent 2 }}
   {{- end }}
   {{- if .spec.filters }}
   filters:
     {{- .spec.filters | toYaml | nindent 2 }}
   {{- end }}
-  {{- if .spec.pipelines }}
+  {{- $pipelines := list }}
+  {{- $localPipelineSeen := false }}
+  {{- range .spec.pipelines }}
+    {{- if and $loki (eq .name "infra-audit-to-local-loki") }}
+      {{- $pipelines = append $pipelines $localPipeline }}
+      {{- $localPipelineSeen = true }}
+    {{- else }}
+      {{- $pipelines = append $pipelines . }}
+    {{- end }}
+  {{- end }}
+  {{- if and $loki (not $localPipelineSeen) }}
+    {{- $pipelines = append $pipelines $localPipeline }}
+  {{- end }}
+  {{- if $pipelines }}
   pipelines:
-    {{- .spec.pipelines | toYaml | nindent 2 }}
+    {{- $pipelines | toYaml | nindent 2 }}
   {{- end }}
   serviceAccount:
     name: {{ .spec.serviceAccount.name }}

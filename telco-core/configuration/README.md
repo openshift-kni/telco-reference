@@ -50,6 +50,14 @@ There are three reference PolicyGenerator CRs.
 
 Other custom content can be added through additional PolicyGenerator CRs.
 
+The Loki manifests in `core-baseline.yaml` are optional and commented out.
+The `ClusterLogForwarder` patch in `core-overlay.yaml` **opts into** Loki
+alongside the external Kafka output. Enable the Loki Operator resources, a
+site-populated S3 Secret, LokiStack, and both collector writer bindings before
+applying the overlay patch. For a Kafka-only site, replace the forwarder patch
+with a site-specific Kafka-only configuration; the unmodified overlay expects
+Loki to be installed. Do not commit real object-storage credentials.
+
 #### Templating
 
 These PolicyGenerator CRs create Policies which include ACM hub side
