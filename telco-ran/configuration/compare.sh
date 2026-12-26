@@ -21,6 +21,8 @@ compare_install_extra_manifests() {
     "09-openshift-marketplace-ns.yaml:cluster-tuning/09-openshift-marketplace-ns.yaml"
     "10-rename-gnrd-interfaces-master.yaml:machine-config/rename-gnrd-interfaces/10-rename-gnrd-interfaces-master.yaml"
     "10-rename-gnrd-interfaces-worker.yaml:machine-config/rename-gnrd-interfaces/10-rename-gnrd-interfaces-worker.yaml"
+    "99-nm-no-auto-default-master.yaml:machine-config/nm-no-auto-default/99-nm-no-auto-default-master.yaml"
+    "99-nm-no-auto-default-worker.yaml:machine-config/nm-no-auto-default/99-nm-no-auto-default-worker.yaml"
     "99-sync-time-once-master.yaml:machine-config/one-shot-time-sync/99-sync-time-once-master.yaml"
     "99-sync-time-once-worker.yaml:machine-config/one-shot-time-sync/99-sync-time-once-worker.yaml"
   )

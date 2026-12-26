@@ -102,6 +102,10 @@ parts:
       - name: networking-iptables-alerter
         allOf:
           - path: required/networking/IptablesAlerterConfig.yaml
+      - name: networking-nm-no-auto-default
+        allOf:
+          - path: required/networking/nm-no-auto-default-master.yaml
+          - path: required/networking/nm-no-auto-default-worker.yaml
   - name: required-other
     components:
       - name: disconnected-registry

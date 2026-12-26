@@ -24,6 +24,8 @@ configMapGenerator:
   - extra-manifests/09-openshift-marketplace-ns.yaml
   - extra-manifests/10-rename-gnrd-interfaces-master.yaml
   - extra-manifests/10-rename-gnrd-interfaces-worker.yaml
+  - extra-manifests/99-nm-no-auto-default-master.yaml
+  - extra-manifests/99-nm-no-auto-default-worker.yaml
   - extra-manifests/99-sync-time-once-master.yaml
   - extra-manifests/99-sync-time-once-worker.yaml
   # Optional: load video at boot for roles whose precompiled NVIDIA driver needs it.
